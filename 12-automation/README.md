@@ -17,18 +17,25 @@ Clicking through a portal for one user is fine. For 300 new hires, it's a mistak
 
 ## 🛠️ Lab
 
-**Goal:** Automate the full joiner-mover-leaver process.
+**Goal:** Automate tasks you already know how to do by hand.
 
-Go to [`projects/01-joiner-mover-leaver`](../projects/01-joiner-mover-leaver/) and:
-1. Run `New-Joiners.ps1 -WhatIf` against the sample CSV, then run it for real.
-2. Run `Remove-Leaver.ps1` for one user and check: account disabled, groups removed, moved to `Corp/Disabled`, description stamped with the date.
-3. Report on Entra MFA registration status:
+> **Rule for this module:** never automate a task you haven't done manually first. Every script below matches a manual process from an earlier module.
+
+| Task | Learn it by hand first | Then automate |
+|---|---|---|
+| Joiners & leavers | [Project 01, Part 1](../projects/01-joiner-mover-leaver/#part-1-do-it-by-hand-ui) | Project 01, Part 2 |
+| Security audit | [Module 05](../05-ad-security/) Saved Queries | [Project 07](../projects/07-identity-security-audit/) script |
+| MFA registration report | Entra admin center → **Protection → Authentication methods → User registration details** | Graph script below |
+
+1. Complete [Project 01](../projects/01-joiner-mover-leaver/): Part 1 by hand, then Part 2 with `New-Joiners.ps1` and `Remove-Leaver.ps1`.
+2. Look at **User registration details** in the portal and note who isn't registered for MFA. Then get the same list with Graph:
 ```powershell
 Connect-MgGraph -Scopes "AuditLog.Read.All","UserAuthenticationMethod.Read.All"
 Get-MgReportAuthenticationMethodUserRegistrationDetail -All |
   Where-Object { -not $_.IsMfaRegistered } |
   Select-Object UserPrincipalName, IsAdmin
 ```
+   Does it match what you saw in the portal?
 
 ## 💼 On the Job
 

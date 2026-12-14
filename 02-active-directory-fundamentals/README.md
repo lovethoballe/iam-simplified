@@ -21,22 +21,47 @@ Active Directory (AD) is a **company phone book with a security guard**. The pho
 
 **Goal:** Explore your domain and see the concepts for real.
 
-On `DC01`:
+> **Manual first, then automate.** Do it by hand in the UI so you understand every step. Then automate it, coming from a place of knowing, not guessing.
+
+### Part 1: By hand (UI)
+
+On **DC01**, all these tools are under **Server Manager → Tools**:
+
+**1. Active Directory Users and Computers** (`dsa.msc`)
+- Expand **lab.local** and find the default containers: **Builtin**, **Computers**, **Domain Controllers**, **Users**.
+- Find **CLIENT01** in **Computers** and **DC01** in **Domain Controllers**.
+- Click **View → Advanced Features** to see hidden containers and the **Attribute Editor** tab.
+
+**2. Find the FSMO role holders**
+- In ADUC: right-click **lab.local** → **Operations Masters**. Check the **RID**, **PDC** and **Infrastructure** tabs.
+- **Active Directory Domains and Trusts** → right-click the top node → **Operations Master** → **Domain naming master**.
+- Schema Master: run `regsvr32 schmmgmt.dll` once, then `Win + R` → `mmc` → **File → Add/Remove Snap-in → Active Directory Schema** → right-click it → **Operations Master**.
+
+**3. Active Directory Sites and Services** (`dssite.msc`)
+- **Sites → Default-First-Site-Name → Servers → DC01 → NTDS Settings** → right-click → **Properties**: is **Global Catalog** ticked?
+
+**4. DNS Manager** (`dnsmgmt.msc`)
+- **Forward Lookup Zones → _msdcs.lab.local → dc → _tcp**: the `_ldap` and `_kerberos` records are how clients find a domain controller.
+
+**5. On CLIENT01**
+- **Settings → System → About**: the full device name ends in `.lab.local`.
+
+### Part 2: The same thing in PowerShell
+
 ```powershell
+# On DC01
 Get-ADDomain | Select-Object Name, DNSRoot, DomainMode, PDCEmulator, RIDMaster, InfrastructureMaster
 Get-ADForest | Select-Object Name, ForestMode, SchemaMaster, DomainNamingMaster
 Get-ADDomainController -Filter * | Select-Object Name, IPv4Address, IsGlobalCatalog
 Resolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.lab.local
-```
 
-On `CLIENT01` (signed in as a domain user):
-```powershell
+# On CLIENT01 (signed in as a domain user)
 klist          # your Kerberos tickets
 whoami /groups # the groups in your sign-in token
 nltest /dsgetdc:lab.local
 ```
 
-Open **Active Directory Users and Computers** (`dsa.msc`) and find each default container: Users, Computers, Domain Controllers.
+Compare the output with what you found in the UI. It should match.
 
 ## 💼 On the Job
 

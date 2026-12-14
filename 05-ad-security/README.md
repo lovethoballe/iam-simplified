@@ -20,24 +20,47 @@ If an attacker controls AD, they control every computer and account in the compa
 
 **Goal:** Audit and harden your lab domain.
 
+> **Manual first, then automate.** Do it by hand in the UI so you understand every step. Then automate it, coming from a place of knowing, not guessing.
+
+### Part 1: By hand (UI)
+
+**1. Who has the keys?**
+- ADUC → **Users** container → open **Domain Admins** → **Members** tab. Do the same for **Enterprise Admins** and **Schema Admins**. Write down every member.
+
+**2. Find risky accounts with Saved Queries**
+1. ADUC → right-click **Saved Queries → New → Query** → name `Passwords never expire` → **Define Query**.
+2. **Users, Contacts, and Groups** tab → tick **Non expiring passwords** → **OK → OK**.
+3. New query `Kerberoastable accounts` → **Define Query** → **Find: Custom Search** → **Advanced** tab → paste:
+   `(&(objectCategory=person)(objectClass=user)(servicePrincipalName=*))`
+4. New query `Inactive 90 days` → **Define Query** → **Days since last logon: 90**.
+
+**3. Separate admin account**
+- Create `adm-yourname` in `Corp/Admins` → **Member Of → Add** → `Domain Admins`. From now on, use it only for admin work.
+
+**4. Turn on the AD Recycle Bin and restore a user**
+1. Open **Active Directory Administrative Center** (`dsac.exe`) → right-click **lab (local)** → **Enable Recycle Bin** → **OK** → press **F5**.
+2. In ADUC, delete a test user.
+3. In ADAC → **lab (local) → Deleted Objects** → right-click the user → **Restore**. Check it's back in ADUC with its groups.
+
+**5. Windows LAPS**
+1. One-time setup (PowerShell only, no UI exists for these):
+   `Update-LapsADSchema` and `Set-LapsADComputerSelfPermission -Identity "OU=Computers,OU=Corp,DC=lab,DC=local"`
+2. **Group Policy Management** → create GPO `SEC - Windows LAPS` linked to `Corp/Computers` → **Computer Configuration → Policies → Administrative Templates → System → LAPS**:
+   - **Configure password backup directory:** Enabled → **Active Directory**
+   - **Password Settings:** Enabled (complexity, length 15+, age 30 days)
+3. On CLIENT01 run `gpupdate /force`, then in ADUC open **CLIENT01 → Properties → LAPS** tab to see its local admin password.
+
+### Part 2: The same thing in PowerShell
+
 ```powershell
-# Who has the keys?
 Get-ADGroupMember "Domain Admins" -Recursive | Select-Object Name, SamAccountName
-
-# Accounts with risky settings
 Get-ADUser -Filter {PasswordNeverExpires -eq $true -and Enabled -eq $true} | Select-Object SamAccountName
-Get-ADUser -Filter {ServicePrincipalName -like "*"} -Properties ServicePrincipalName | Select-Object SamAccountName, ServicePrincipalName  # Kerberoastable accounts
-
-# Turn on the AD Recycle Bin
+Get-ADUser -Filter {ServicePrincipalName -like "*"} -Properties ServicePrincipalName | Select-Object SamAccountName, ServicePrincipalName
 Enable-ADOptionalFeature "Recycle Bin Feature" -Scope ForestOrConfigurationSet -Target "lab.local"
+Get-LapsADPassword -Identity CLIENT01 -AsPlainText
 ```
 
-Then:
-1. Create `adm-yourname` in `Corp/Admins`, add it to Domain Admins, and stop using the built-in Administrator.
-2. Configure **Windows LAPS** with a GPO for `Corp/Computers` and read CLIENT01's password with `Get-LapsADPassword`.
-3. Delete a test user and restore it from the Recycle Bin.
-
-Run the full audit in [`projects/07-identity-security-audit`](../projects/07-identity-security-audit/).
+Then run the full audit script in [Project 07](../projects/07-identity-security-audit/).
 
 ## 💼 On the Job
 

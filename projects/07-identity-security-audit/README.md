@@ -12,9 +12,10 @@ The CISO wants a quick health check of Active Directory: who has privileged acce
 
 ## 🛠️ Steps
 
-1. Run [`Invoke-ADSecurityAudit.ps1`](Invoke-ADSecurityAudit.ps1) in your lab.
-2. Add one more check of your own (e.g. users with `AdminCount=1` not in any admin group).
-3. Write `FINDINGS.md`: top 5 risks, why they matter, and the fix for each.
+1. **By hand first:** in ADUC, review the members of **Domain Admins**, **Enterprise Admins**, **Schema Admins** and **Administrators**, and build the **Saved Queries** from [module 05](../../05-ad-security/) (passwords never expire, Kerberoastable accounts, inactive 90 days). Write down each count.
+2. **Then automate:** run [`Invoke-ADSecurityAudit.ps1`](Invoke-ADSecurityAudit.ps1) in your lab and check its counts match yours.
+3. Add one more check of your own (e.g. users with `AdminCount=1` not in any admin group).
+4. Write `FINDINGS.md`: top 5 risks, why they matter, and the fix for each.
 
 ## 🔍 Prove it works
 

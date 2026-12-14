@@ -12,9 +12,10 @@ Identity Protection flags a high-risk sign-in for a finance user from an unfamil
 
 ## 🛠️ Steps
 
-1. **Contain:** revoke sessions (`Revoke-MgUserSignInSession`), reset the password (and in AD for synced users), block sign-in if needed.
-2. **Investigate:** sign-in logs (IP, location, app, CA result), audit logs (MFA method added? inbox rules? app consent?).
-3. **Eradicate:** remove attacker MFA methods, malicious inbox rules and app consents; re-register MFA with the real user.
+1. **Contain (in the Entra admin center):** **Users → select the user → Revoke sessions**; **Reset password** (for synced users, reset it in AD instead); **Edit properties → Settings → untick Account enabled** to block sign-in if needed.
+   *Later, automate with* `Revoke-MgUserSignInSession` *and* `Update-MgUser -AccountEnabled:$false`.
+2. **Investigate:** **Monitoring & health → Sign-in logs** filtered to the user (IP, location, app, Conditional Access result); **Audit logs** filtered to the user (MFA method added? app consent granted?); the mailbox's **inbox rules** in Exchange admin center.
+3. **Eradicate:** **Users → the user → Authentication methods** → delete methods the user doesn't recognise; remove malicious inbox rules; **Enterprise applications → User consent** → remove suspicious app consents; then **Require re-register multifactor authentication**.
 4. **Recover:** unblock the user, confirm with them, and keep watching their sign-ins.
 5. **Learn:** write a short post-incident report and one control to stop it happening again (e.g. phishing-resistant MFA for finance).
 

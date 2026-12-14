@@ -54,11 +54,15 @@ Real projects you'd be given on an identity team. Build them, document them, and
 
 The day-to-day work, with how to solve each one: [**tickets/**](tickets/)
 
+## ✋ Manual first, then automate
+
+The most important rule in this repo: **every lab and project teaches the step-by-step UI way first, then the script.** If you can't do it by hand, you can't automate it safely. Learn the clicks, write down your checklist, *then* turn it into code, so you're coming from a place of knowing, not guessing.
+
 ## 📚 How each module works
 
 1. **Explained Simply:** the concept as an everyday analogy
 2. **Key Concepts:** what you actually need to know
-3. **Lab:** do it yourself in your own lab
+3. **Lab:** **Part 1 by hand in the UI**, then **Part 2 in PowerShell**
 4. **On the Job:** real tasks and tickets that use it
 5. **Interview Questions:** what you'll be asked
 6. **Watch** and **Next**

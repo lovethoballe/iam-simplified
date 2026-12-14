@@ -15,10 +15,25 @@ Logs are the **security cameras** of identity. Sign-in logs show every attempt t
 
 ## 🛠️ Lab
 
-**Goal:** Find a suspicious sign-in pattern with KQL.
+**Goal:** Investigate failed sign-ins and changes, first in the portal, then at scale with KQL.
 
-1. Entra admin center → *Diagnostic settings* → send `SignInLogs` and `AuditLogs` to a Log Analytics workspace.
-2. Generate some failed sign-ins with a test user, then run:
+> **Manual first, then automate.** Do it by hand in the UI so you understand every step. Then automate it, coming from a place of knowing, not guessing.
+
+### Part 1: By hand (UI)
+
+1. Sign in a few times as a test user with the **wrong password**.
+2. **Entra admin center → Monitoring & health → Sign-in logs**:
+   - **Add filters → Status → Failure**, **Date → Last 24 hours**.
+   - Click a failed sign-in and read each tab: **Basic info** (error code and reason), **Location** (IP, country), **Device info**, **Conditional Access** (which policies applied).
+3. Add your test user to a group, then open **Monitoring & health → Audit logs** → filter **Activity: Add member to group**. Who made the change, and when?
+4. **Protection → Identity Protection → Risky sign-ins / Risky users** (P2 trial): what would trigger these?
+
+### Part 2: At scale with KQL
+
+The portal is great for one user. For thousands of sign-ins, send the logs to Log Analytics and query them.
+
+1. **Entra admin center → Monitoring & health → Diagnostic settings** → send `SignInLogs` and `AuditLogs` to a Log Analytics workspace.
+2. The same failed sign-ins, summarised:
 ```kusto
 SigninLogs
 | where TimeGenerated > ago(1d)
@@ -27,7 +42,7 @@ SigninLogs
     by UserPrincipalName, IPAddress
 | order by Failures desc
 ```
-3. Find who changed a group membership:
+3. The same group change:
 ```kusto
 AuditLogs
 | where OperationName has "Add member to group"
